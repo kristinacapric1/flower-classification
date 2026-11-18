@@ -1,0 +1,457 @@
+﻿import json
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import mlflow
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_recall_fscore_support,
+    confusion_matrix,
+    classification_report
+)
+
+from flower_classifier.configs import get_experiment
+from flower_classifier.models import (
+    build_model,
+    count_parameters,
+    get_model_size_mb
+)
+from flower_classifier.data import (
+    load_manifest,
+    create_dataloader,
+    CLASS_NAMES
+)
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEVICE = torch.device("cpu")
+
+
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def freeze_batchnorm_statistics(model):
+    for module in model.modules():
+        if isinstance(module, nn.modules.batchnorm._BatchNorm):
+            if not any(
+                parameter.requires_grad
+                for parameter in module.parameters()
+            ):
+                module.eval()
+
+
+def calculate_metrics(targets, predictions):
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        targets,
+        predictions,
+        labels=list(range(len(CLASS_NAMES))),
+        average="macro",
+        zero_division=0
+    )
+
+    weighted_precision, weighted_recall, weighted_f1, _ = (
+        precision_recall_fscore_support(
+            targets,
+            predictions,
+            labels=list(range(len(CLASS_NAMES))),
+            average="weighted",
+            zero_division=0
+        )
+    )
+
+    return {
+        "accuracy": accuracy_score(targets, predictions),
+        "macro_precision": precision,
+        "macro_recall": recall,
+        "macro_f1": f1,
+        "weighted_precision": weighted_precision,
+        "weighted_recall": weighted_recall,
+        "weighted_f1": weighted_f1
+    }
+
+
+def evaluate_model(model, loader, criterion):
+    model.eval()
+
+    total_loss = 0.0
+    all_targets = []
+    all_predictions = []
+    all_probabilities = []
+
+    inference_start = time.perf_counter()
+
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(DEVICE)
+            labels = labels.to(DEVICE)
+
+            outputs = model(images)
+            loss = criterion(outputs, labels)
+
+            probabilities = torch.softmax(outputs, dim=1)
+            predictions = outputs.argmax(dim=1)
+
+            total_loss += loss.item() * labels.size(0)
+
+            all_targets.extend(labels.cpu().numpy())
+            all_predictions.extend(predictions.cpu().numpy())
+            all_probabilities.extend(probabilities.cpu().numpy())
+
+    inference_time = time.perf_counter() - inference_start
+
+    average_loss = total_loss / len(loader.dataset)
+
+    metrics = calculate_metrics(
+        all_targets,
+        all_predictions
+    )
+
+    return {
+        "loss": average_loss,
+        "metrics": metrics,
+        "targets": np.array(all_targets),
+        "predictions": np.array(all_predictions),
+        "probabilities": np.array(all_probabilities),
+        "inference_time_seconds": inference_time
+    }
+
+
+def train_one_fold(
+    config_name,
+    fold,
+    epochs_override=None,
+    batch_size_override=None
+):
+    set_seed(42 + fold)
+
+    config = get_experiment(config_name)
+
+    epochs = epochs_override or config.epochs
+    batch_size = batch_size_override or config.batch_size
+
+    development_path = (
+        PROJECT_ROOT
+        / "artifacts"
+        / "experiment_data"
+        / "development_folds.csv"
+    )
+
+    development = load_manifest(development_path)
+    development["fold"] = development["fold"].astype(int)
+
+    train_df = development[
+        development["fold"] != fold
+    ].copy()
+
+    validation_df = development[
+        development["fold"] == fold
+    ].copy()
+
+    if train_df.empty or validation_df.empty:
+        raise ValueError("Trening ili validacioni skup je prazan.")
+
+    train_loader = create_dataloader(
+        train_df,
+        batch_size=batch_size,
+        image_size=config.image_size,
+        training=True,
+        strong_augmentation=config.strong_augmentation,
+        num_workers=0
+    )
+
+    validation_loader = create_dataloader(
+        validation_df,
+        batch_size=batch_size,
+        image_size=config.image_size,
+        training=False,
+        num_workers=0
+    )
+
+    model = build_model(config).to(DEVICE)
+
+    optimizer = torch.optim.AdamW(
+        filter(
+            lambda parameter: parameter.requires_grad,
+            model.parameters()
+        ),
+        lr=config.learning_rate,
+        weight_decay=config.weight_decay
+    )
+
+    criterion = nn.CrossEntropyLoss()
+
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode="min",
+        factor=0.5,
+        patience=2
+    )
+
+    output_dir = (
+        PROJECT_ROOT
+        / "artifacts"
+        / "runs"
+        / config_name
+        / f"fold_{fold}"
+    )
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    best_accuracy = -1.0
+    best_epoch = 0
+    history = []
+
+    parameter_info = count_parameters(model)
+    model_size = get_model_size_mb(model)
+
+    run_name = f"{config_name}_fold_{fold}"
+
+    mlflow.set_tracking_uri(
+        (PROJECT_ROOT / "mlruns").as_uri()
+    )
+    mlflow.set_experiment("Flower_Classification")
+
+    print("\n" + "=" * 65)
+    print(f"EKSPERIMENT: {run_name}")
+    print("=" * 65)
+    print("Uređaj:", DEVICE)
+    print("Trening fotografija:", len(train_df))
+    print("Validacione fotografije:", len(validation_df))
+    print("Broj epoha:", epochs)
+    print("Veličina modela (MB):", round(model_size, 3))
+
+    training_start = time.perf_counter()
+
+    with mlflow.start_run(run_name=run_name):
+
+        mlflow.log_params({
+            "configuration": config_name,
+            "architecture": config.architecture,
+            "fold": fold,
+            "epochs": epochs,
+            "batch_size": batch_size,
+            "image_size": config.image_size,
+            "learning_rate": config.learning_rate,
+            "weight_decay": config.weight_decay,
+            "optimizer": config.optimizer,
+            "pretrained": config.pretrained,
+            "freeze_backbone": config.freeze_backbone,
+            "strong_augmentation": config.strong_augmentation,
+            "train_samples": len(train_df),
+            "validation_samples": len(validation_df),
+            "seed": 42 + fold,
+            "device": str(DEVICE)
+        })
+
+        mlflow.log_metrics({
+            "total_parameters": parameter_info["total_parameters"],
+            "trainable_parameters": parameter_info["trainable_parameters"],
+            "model_size_mb": model_size
+        })
+
+        for epoch in range(1, epochs + 1):
+
+            epoch_start = time.perf_counter()
+
+            model.train()
+            freeze_batchnorm_statistics(model)
+
+            running_loss = 0.0
+            correct = 0
+            total = 0
+
+            for images, labels in train_loader:
+
+                images = images.to(DEVICE)
+                labels = labels.to(DEVICE)
+
+                optimizer.zero_grad(set_to_none=True)
+
+                outputs = model(images)
+                loss = criterion(outputs, labels)
+
+                loss.backward()
+                optimizer.step()
+
+                running_loss += loss.item() * labels.size(0)
+
+                predictions = outputs.argmax(dim=1)
+                correct += (predictions == labels).sum().item()
+                total += labels.size(0)
+
+            train_loss = running_loss / total
+            train_accuracy = correct / total
+
+            validation = evaluate_model(
+                model,
+                validation_loader,
+                criterion
+            )
+
+            scheduler.step(validation["loss"])
+
+            epoch_time = time.perf_counter() - epoch_start
+
+            record = {
+                "epoch": epoch,
+                "train_loss": train_loss,
+                "train_accuracy": train_accuracy,
+                "validation_loss": validation["loss"],
+                "validation_accuracy": validation["metrics"]["accuracy"],
+                "validation_macro_f1": validation["metrics"]["macro_f1"],
+                "learning_rate": optimizer.param_groups[0]["lr"],
+                "epoch_time_seconds": epoch_time
+            }
+
+            history.append(record)
+
+            mlflow.log_metrics(
+                {
+                    key: value
+                    for key, value in record.items()
+                    if key != "epoch"
+                },
+                step=epoch
+            )
+
+            print(
+                f"Epoh {epoch:02d}/{epochs} | "
+                f"Train loss: {train_loss:.4f} | "
+                f"Train acc: {train_accuracy:.4f} | "
+                f"Val loss: {validation['loss']:.4f} | "
+                f"Val acc: {validation['metrics']['accuracy']:.4f} | "
+                f"Val F1: {validation['metrics']['macro_f1']:.4f}"
+            )
+
+            current_accuracy = validation["metrics"]["accuracy"]
+
+            if current_accuracy > best_accuracy:
+                best_accuracy = current_accuracy
+                best_epoch = epoch
+
+                torch.save(
+                    {
+                        "model_state_dict": model.state_dict(),
+                        "configuration": config_name,
+                        "fold": fold,
+                        "epoch": epoch,
+                        "class_names": CLASS_NAMES,
+                        "validation_metrics": validation["metrics"]
+                    },
+                    output_dir / "best_model.pth"
+                )
+
+        total_training_time = time.perf_counter() - training_start
+
+        history_df = pd.DataFrame(history)
+        history_df.to_csv(
+            output_dir / "training_history.csv",
+            index=False
+        )
+
+        model.load_state_dict(
+            torch.load(
+                output_dir / "best_model.pth",
+                map_location=DEVICE,
+                weights_only=False
+            )["model_state_dict"]
+        )
+
+        best_validation = evaluate_model(
+            model,
+            validation_loader,
+            criterion
+        )
+
+        cm = confusion_matrix(
+            best_validation["targets"],
+            best_validation["predictions"],
+            labels=list(range(len(CLASS_NAMES)))
+        )
+
+        cm_df = pd.DataFrame(
+            cm,
+            index=CLASS_NAMES,
+            columns=CLASS_NAMES
+        )
+
+        cm_df.index.name = "actual_class"
+        cm_df.to_csv(output_dir / "confusion_matrix.csv")
+
+        report = classification_report(
+            best_validation["targets"],
+            best_validation["predictions"],
+            labels=list(range(len(CLASS_NAMES))),
+            target_names=CLASS_NAMES,
+            output_dict=True,
+            zero_division=0
+        )
+
+        with open(
+            output_dir / "classification_report.json",
+            "w",
+            encoding="utf-8"
+        ) as file:
+            json.dump(report, file, indent=4, ensure_ascii=False)
+
+        np.save(
+            output_dir / "validation_probabilities.npy",
+            best_validation["probabilities"]
+        )
+
+        np.save(
+            output_dir / "validation_targets.npy",
+            best_validation["targets"]
+        )
+
+        summary = {
+            "configuration": config_name,
+            "fold": fold,
+            "best_epoch": best_epoch,
+            "best_validation_accuracy": best_validation["metrics"]["accuracy"],
+            "best_validation_macro_f1": best_validation["metrics"]["macro_f1"],
+            "training_time_seconds": total_training_time,
+            "inference_time_seconds": best_validation["inference_time_seconds"],
+            "model_size_mb": model_size,
+            "total_parameters": parameter_info["total_parameters"],
+            "trainable_parameters": parameter_info["trainable_parameters"],
+            "validation_metrics": best_validation["metrics"]
+        }
+
+        with open(
+            output_dir / "summary.json",
+            "w",
+            encoding="utf-8"
+        ) as file:
+            json.dump(summary, file, indent=4, ensure_ascii=False)
+
+        mlflow.log_metrics({
+            f"best_{key}": value
+            for key, value in best_validation["metrics"].items()
+        })
+
+        mlflow.log_metrics({
+            "best_epoch": best_epoch,
+            "training_time_seconds": total_training_time,
+            "inference_time_seconds": best_validation["inference_time_seconds"]
+        })
+
+        mlflow.log_artifacts(str(output_dir))
+
+    print("\nEKSPERIMENT ZAVRSEN.")
+    print("Najbolja epoha:", best_epoch)
+    print("Validaciona tačnost:", round(best_accuracy, 4))
+    print("Vreme treniranja:", round(total_training_time, 2), "sekundi")
+    print("Rezultati:", output_dir)
+
+    return summary
+

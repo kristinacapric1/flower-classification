@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flower-classifier-pytorch"
+version = "1.0.0"
+description = "PyTorch flower image classification project"
+requires-python = ">=3.10"
+dependencies = ["torch", "torchvision", "numpy", "pandas", "Pillow",
+                "scikit-learn", "matplotlib", "mlflow", "requests", "certifi"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
