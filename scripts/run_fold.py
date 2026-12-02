@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import argparse
 from pathlib import Path
 
@@ -37,11 +37,18 @@ parser.add_argument(
     default=None
 )
 
+parser.add_argument("--patience", type=int, default=4)
+parser.add_argument("--min-delta", type=float, default=0.001)
+parser.add_argument("--output-folder", default="final_runs")
+
 args = parser.parse_args()
 
 train_one_fold(
     config_name=args.config,
     fold=args.fold,
     epochs_override=args.epochs,
-    batch_size_override=args.batch_size
+    batch_size_override=args.batch_size,
+    early_stopping_patience=args.patience,
+    early_stopping_min_delta=args.min_delta,
+    output_folder=args.output_folder
 )
