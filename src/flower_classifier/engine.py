@@ -1,4 +1,4 @@
-﻿import json
+import json
 import random
 import time
 from pathlib import Path
@@ -87,16 +87,17 @@ def evaluate_model(model, loader, criterion):
     all_predictions = []
     all_probabilities = []
 
-    inference_start = time.perf_counter()
+    inference_batches = []
+    batches_for_inference = 7
 
     with torch.no_grad():
-        for images, labels in loader:
+        for batch_index, (images, labels) in enumerate(loader):
             images = images.to(DEVICE)
             labels = labels.to(DEVICE)
 
             outputs = model(images)
-            loss = criterion(outputs, labels)
 
+            loss = criterion(outputs, labels)
             probabilities = torch.softmax(outputs, dim=1)
             predictions = outputs.argmax(dim=1)
 
@@ -106,14 +107,36 @@ def evaluate_model(model, loader, criterion):
             all_predictions.extend(predictions.cpu().numpy())
             all_probabilities.extend(probabilities.cpu().numpy())
 
-    inference_time = time.perf_counter() - inference_start
+            if batch_index < batches_for_inference:
+                inference_batches.append(images)
 
-    average_loss = total_loss / len(loader.dataset)
+    total_images = len(loader.dataset)
 
-    metrics = calculate_metrics(
-        all_targets,
-        all_predictions
-    )
+    if len(inference_batches) < 3:
+        raise ValueError(
+            "Validacioni skup nema dovoljno batch-eva za merenje inferencije."
+        )
+
+    # Prva dva batch-a sluze za zagrevanje modela.
+    with torch.no_grad():
+        for images in inference_batches[:2]:
+            _ = model(images)
+
+        measured_batches = inference_batches[2:]
+        measured_images = sum(images.size(0) for images in measured_batches)
+
+        inference_start = time.perf_counter()
+
+        for images in measured_batches:
+            _ = model(images)
+
+        inference_time = time.perf_counter() - inference_start
+
+    average_loss = total_loss / total_images
+    metrics = calculate_metrics(all_targets, all_predictions)
+
+    inference_time_per_image = inference_time / measured_images
+    images_per_second = measured_images / inference_time
 
     return {
         "loss": average_loss,
@@ -121,7 +144,10 @@ def evaluate_model(model, loader, criterion):
         "targets": np.array(all_targets),
         "predictions": np.array(all_predictions),
         "probabilities": np.array(all_probabilities),
-        "inference_time_seconds": inference_time
+        "inference_time_seconds": inference_time,
+        "inference_time_per_image_ms": inference_time_per_image * 1000,
+        "inference_images_per_second": images_per_second,
+        "inference_measured_images": measured_images
     }
 
 
@@ -129,7 +155,10 @@ def train_one_fold(
     config_name,
     fold,
     epochs_override=None,
-    batch_size_override=None
+    batch_size_override=None,
+    early_stopping_patience=4,
+    early_stopping_min_delta=0.001,
+    output_folder="final_runs"
 ):
     set_seed(42 + fold)
 
@@ -199,15 +228,17 @@ def train_one_fold(
     output_dir = (
         PROJECT_ROOT
         / "artifacts"
-        / "runs"
+        / output_folder
         / config_name
         / f"fold_{fold}"
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    best_macro_f1 = -1.0
     best_accuracy = -1.0
     best_epoch = 0
+    epochs_without_improvement = 0
     history = []
 
     parameter_info = count_parameters(model)
@@ -238,6 +269,8 @@ def train_one_fold(
             "architecture": config.architecture,
             "fold": fold,
             "epochs": epochs,
+            "early_stopping_patience": early_stopping_patience,
+            "early_stopping_min_delta": early_stopping_min_delta,
             "batch_size": batch_size,
             "image_size": config.image_size,
             "learning_rate": config.learning_rate,
@@ -333,8 +366,24 @@ def train_one_fold(
             )
 
             current_accuracy = validation["metrics"]["accuracy"]
+            current_macro_f1 = validation["metrics"]["macro_f1"]
 
-            if current_accuracy > best_accuracy:
+            # Macro F1 je primarni kriterijum, a Accuracy sekundarni.
+            significant_improvement = (
+                best_epoch == 0
+                or current_macro_f1 > best_macro_f1 + early_stopping_min_delta
+            )
+            checkpoint_improvement = (
+                best_epoch == 0
+                or current_macro_f1 > best_macro_f1
+                or (
+                    current_macro_f1 == best_macro_f1
+                    and current_accuracy > best_accuracy
+                )
+            )
+
+            if checkpoint_improvement:
+                best_macro_f1 = current_macro_f1
                 best_accuracy = current_accuracy
                 best_epoch = epoch
 
@@ -349,6 +398,19 @@ def train_one_fold(
                     },
                     output_dir / "best_model.pth"
                 )
+
+            if significant_improvement:
+                epochs_without_improvement = 0
+            else:
+                epochs_without_improvement += 1
+
+            if epochs_without_improvement >= early_stopping_patience:
+                print(
+                    f"Early stopping: Macro F1 nije poboljsan za najmanje "
+                    f"{early_stopping_min_delta:.4f} tokom "
+                    f"{early_stopping_patience} uzastopnih epoha."
+                )
+                break
 
         total_training_time = time.perf_counter() - training_start
 
@@ -417,10 +479,16 @@ def train_one_fold(
             "configuration": config_name,
             "fold": fold,
             "best_epoch": best_epoch,
+            "epochs_completed": len(history),
+            "early_stopping_patience": early_stopping_patience,
+            "early_stopping_min_delta": early_stopping_min_delta,
             "best_validation_accuracy": best_validation["metrics"]["accuracy"],
             "best_validation_macro_f1": best_validation["metrics"]["macro_f1"],
             "training_time_seconds": total_training_time,
             "inference_time_seconds": best_validation["inference_time_seconds"],
+            "inference_time_per_image_ms": best_validation["inference_time_per_image_ms"],
+            "inference_images_per_second": best_validation["inference_images_per_second"],
+            "inference_measured_images": best_validation["inference_measured_images"],
             "model_size_mb": model_size,
             "total_parameters": parameter_info["total_parameters"],
             "trainable_parameters": parameter_info["trainable_parameters"],
@@ -442,13 +510,17 @@ def train_one_fold(
         mlflow.log_metrics({
             "best_epoch": best_epoch,
             "training_time_seconds": total_training_time,
-            "inference_time_seconds": best_validation["inference_time_seconds"]
+            "inference_time_seconds": best_validation["inference_time_seconds"],
+            "inference_time_per_image_ms": best_validation["inference_time_per_image_ms"],
+            "inference_images_per_second": best_validation["inference_images_per_second"],
+            "inference_measured_images": best_validation["inference_measured_images"]
         })
 
         mlflow.log_artifacts(str(output_dir))
 
     print("\nEKSPERIMENT ZAVRSEN.")
     print("Najbolja epoha:", best_epoch)
+    print("Najbolji validation Macro F1:", round(best_macro_f1, 4))
     print("Validaciona tačnost:", round(best_accuracy, 4))
     print("Vreme treniranja:", round(total_training_time, 2), "sekundi")
     print("Rezultati:", output_dir)
