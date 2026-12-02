@@ -1,0 +1,15 @@
+artifact_uri: file:///C:/Users/MarkoS/Desktop/New%20folder%20%282%29/Flower_Classification_Project/mlruns/707694550630097830/9b81a4f9f8fe44b5abac8e6c922f2437/artifacts
+end_time: 1794966391290
+entry_point_name: ''
+experiment_id: '707694550630097830'
+lifecycle_stage: active
+run_id: 9b81a4f9f8fe44b5abac8e6c922f2437
+run_name: cnn_3blocks_baseline_fold_1
+run_uuid: 9b81a4f9f8fe44b5abac8e6c922f2437
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1794965523593
+status: 3
+tags: []
+user_id: MarkoS

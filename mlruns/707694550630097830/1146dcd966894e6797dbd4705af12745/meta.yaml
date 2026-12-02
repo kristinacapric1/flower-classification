@@ -1,0 +1,15 @@
+artifact_uri: file:///C:/Users/MarkoS/Desktop/New%20folder%20%282%29/Flower_Classification_Project/mlruns/707694550630097830/1146dcd966894e6797dbd4705af12745/artifacts
+end_time: 1794985574125
+entry_point_name: ''
+experiment_id: '707694550630097830'
+lifecycle_stage: active
+run_id: 1146dcd966894e6797dbd4705af12745
+run_name: mobilenetv2_frozen_fold_5
+run_uuid: 1146dcd966894e6797dbd4705af12745
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1794985131000
+status: 3
+tags: []
+user_id: MarkoS

@@ -1,0 +1,2 @@
+epoch,train_loss,train_accuracy,validation_loss,validation_accuracy,validation_macro_f1,learning_rate,epoch_time_seconds
+1,1.2390697867300116,0.4799357945425361,1.125559647878011,0.48878205128205127,0.4543656768481751,0.001,50.13741630000004
