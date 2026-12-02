@@ -1,0 +1,18 @@
+{
+  "original_image_files": 3670,
+  "readable_unique_images": 3666,
+  "excluded_images": 4,
+  "class_counts": {
+    "daisy": 633,
+    "dandelion": 898,
+    "roses": 640,
+    "sunflowers": 697,
+    "tulips": 798
+  },
+  "exclusion_reasons": {
+    "cross_class_duplicate_label_conflict": 2,
+    "exact_duplicate_same_class": 2
+  },
+  "dataset_path": "C:\\Users\\MarkoS\\Desktop\\New folder (2)\\Flower_Classification_Project\\data\\raw\\flower_photos",
+  "original_images_modified": false
+}
