@@ -27,16 +27,16 @@ from flower_classifier.data import (
     create_dataloader,
     CLASS_NAMES
 )
+from flower_classifier.utils import (
+    set_seed,
+    get_environment_info
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEVICE = torch.device("cpu")
 
 
-def set_seed(seed=42):
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
 
 
 def freeze_batchnorm_statistics(model):
@@ -283,6 +283,20 @@ def train_one_fold(
             "validation_samples": len(validation_df),
             "seed": 42 + fold,
             "device": str(DEVICE)
+        })
+
+        # Evidentiranje okruzenja: verzije biblioteka, OS, hardver i Git commit.
+        environment = get_environment_info()
+        mlflow.log_dict(environment, "environment.json")
+        mlflow.set_tags({
+            "python_version": environment["python_version"],
+            "platform": environment["platform"],
+            "git_commit": environment["git_commit"] or "unknown",
+            **{
+                f"version.{name}": version
+                for name, version in environment["packages"].items()
+                if version
+            }
         })
 
         mlflow.log_metrics({
