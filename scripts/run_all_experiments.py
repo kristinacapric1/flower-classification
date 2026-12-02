@@ -6,6 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 
+PROJECT_ROOT_FOR_IMPORT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT_FOR_IMPORT / "src"))
+
+from flower_classifier.utils import save_environment
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = [
     "cnn_3blocks_baseline",
@@ -87,6 +92,12 @@ def main():
     log_dir = PROJECT_ROOT / "artifacts" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     log_path = log_dir / "final_experiments.log"
+
+    environment = save_environment()
+    print(f"Okruzenje: Python {environment['python_version']}, "
+          f"torch {environment['packages']['torch']}, "
+          f"uredjaj {environment['device']}")
+    print(f"Verzije biblioteka sacuvane u: {PROJECT_ROOT / 'artifacts' / 'environment.json'}")
 
     total = len(CONFIGS) * len(FOLDS)
     completed = 0
