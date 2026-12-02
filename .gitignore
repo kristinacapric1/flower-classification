@@ -1,28 +1,36 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.venv/
 .pytest_cache/
-mlruns/
-mlflow.db
-data/raw/
-artifacts/*
-!artifacts/.gitkeep
+.ipynb_checkpoints/
 
-# IDE and editor files
+# Skup fotografija (preuzima se skriptom scripts/download_data.py)
+data/raw/*
+!data/raw/.gitkeep
+
+# Tezine modela (velike binarne datoteke)
+*.pth
+*.pt
+artifacts/pretrained/
+
+# Arhive
+*.zip
+*.7z
+*.tgz
+
+# IDE i operativni sistem
 .vscode/
 .idea/
 *.swp
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Logs and temporary files
-*.log
-*.tmp
 .DS_Store
 Thumbs.db
 
-# Local environment and secrets
+# Lokalne tajne
 .env
 .env.*
 !.env.example
+
+# NAPOMENA: logovi, rezultati eksperimenata (artifacts/) i MLflow evidencija
+# (mlruns/) namerno SU deo repozitorijuma, kako bi se rezultati mogli proveriti.

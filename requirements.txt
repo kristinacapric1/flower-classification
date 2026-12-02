@@ -1,9 +1,12 @@
+# Opsezi verzija. Tacne verzije okruzenja u kome su izvedeni eksperimenti
+# nalaze se u requirements-lock.txt (pip freeze) i artifacts/environment.json.
 torch>=2.2,<3.0
 torchvision>=0.17,<1.0
 numpy>=1.26,<3.0
 pandas>=2.1,<3.0
 Pillow>=10.0
 scikit-learn>=1.4,<2.0
+scipy>=1.11
 matplotlib>=3.8
 seaborn>=0.13
 mlflow>=2.12,<3.0
@@ -13,3 +16,4 @@ psutil>=5.9
 requests>=2.31
 certifi>=2024.2
 pytest>=8.0
+streamlit>=1.40,<2.0
