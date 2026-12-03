@@ -1,0 +1,27 @@
+{
+    "configuration": "mobilenetv2_finetune",
+    "fold": 2,
+    "best_epoch": 12,
+    "epochs_completed": 15,
+    "early_stopping_patience": 4,
+    "early_stopping_min_delta": 0.001,
+    "best_validation_accuracy": 0.9357945425361156,
+    "best_validation_macro_f1": 0.9344723379738843,
+    "training_time_seconds": 1371.4577222000007,
+    "inference_time_seconds": 1.128100899997662,
+    "inference_time_per_image_ms": 7.050630624985388,
+    "inference_images_per_second": 141.83128477278194,
+    "inference_measured_images": 160,
+    "model_size_mb": 8.73646068572998,
+    "total_parameters": 2230277,
+    "trainable_parameters": 2230277,
+    "validation_metrics": {
+        "accuracy": 0.9357945425361156,
+        "macro_precision": 0.9331256772013473,
+        "macro_recall": 0.936269516132378,
+        "macro_f1": 0.9344723379738843,
+        "weighted_precision": 0.9364736158488949,
+        "weighted_recall": 0.9357945425361156,
+        "weighted_f1": 0.9359056953353956
+    }
+}

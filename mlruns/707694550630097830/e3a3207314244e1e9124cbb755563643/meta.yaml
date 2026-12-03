@@ -1,0 +1,15 @@
+artifact_uri: file:///C:/Users/MarkoS/Desktop/New%20folder%20%282%29/Flower_Classification_Project/mlruns/707694550630097830/e3a3207314244e1e9124cbb755563643/artifacts
+end_time: 1794979986929
+entry_point_name: ''
+experiment_id: '707694550630097830'
+lifecycle_stage: active
+run_id: e3a3207314244e1e9124cbb755563643
+run_name: resnet18_finetune_fold_2
+run_uuid: e3a3207314244e1e9124cbb755563643
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1794978619362
+status: 3
+tags: []
+user_id: MarkoS

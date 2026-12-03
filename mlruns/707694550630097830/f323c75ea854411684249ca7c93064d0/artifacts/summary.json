@@ -1,0 +1,24 @@
+{
+    "configuration": "cnn_3blocks_baseline",
+    "fold": 1,
+    "best_epoch": 1,
+    "best_validation_accuracy": 0.48878205128205127,
+    "best_validation_macro_f1": 0.4543656768481751,
+    "training_time_seconds": 50.32636530000036,
+    "inference_time_seconds": 0.4566210000002684,
+    "inference_time_per_image_ms": 5.707762500003355,
+    "inference_images_per_second": 175.20000175189705,
+    "inference_measured_images": 80,
+    "model_size_mb": 0.43227386474609375,
+    "total_parameters": 110853,
+    "trainable_parameters": 110853,
+    "validation_metrics": {
+        "accuracy": 0.48878205128205127,
+        "macro_precision": 0.527494629049856,
+        "macro_recall": 0.4761070955556427,
+        "macro_f1": 0.4543656768481751,
+        "weighted_precision": 0.5228113822918576,
+        "weighted_recall": 0.48878205128205127,
+        "weighted_f1": 0.45840651251375863
+    }
+}

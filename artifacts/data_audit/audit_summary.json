@@ -1,0 +1,13 @@
+{
+  "total_readable_images": 3670,
+  "unreadable_files": 0,
+  "exact_duplicate_files_in_groups": 6,
+  "classes": {
+    "daisy": 633,
+    "dandelion": 898,
+    "roses": 641,
+    "sunflowers": 699,
+    "tulips": 799
+  },
+  "dataset_path": "C:\\Users\\MarkoS\\Desktop\\New folder (2)\\Flower_Classification_Project\\data\\raw\\flower_photos"
+}

@@ -1,0 +1,27 @@
+{
+    "configuration": "cnn_4blocks_strong_aug",
+    "fold": 5,
+    "best_epoch": 14,
+    "epochs_completed": 15,
+    "early_stopping_patience": 4,
+    "early_stopping_min_delta": 0.001,
+    "best_validation_accuracy": 0.7207062600321027,
+    "best_validation_macro_f1": 0.7124728850330571,
+    "training_time_seconds": 1018.0700995000007,
+    "inference_time_seconds": 1.0897555999999895,
+    "inference_time_per_image_ms": 6.810972499999934,
+    "inference_images_per_second": 146.82191126157235,
+    "inference_measured_images": 160,
+    "model_size_mb": 1.6267728805541992,
+    "total_parameters": 422917,
+    "trainable_parameters": 422917,
+    "validation_metrics": {
+        "accuracy": 0.7207062600321027,
+        "macro_precision": 0.7181349505679917,
+        "macro_recall": 0.713149704326175,
+        "macro_f1": 0.7124728850330571,
+        "weighted_precision": 0.718943707644033,
+        "weighted_recall": 0.7207062600321027,
+        "weighted_f1": 0.7168124086073813
+    }
+}

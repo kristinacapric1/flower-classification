@@ -1,0 +1,27 @@
+{
+    "configuration": "resnet18_finetune",
+    "fold": 1,
+    "best_epoch": 12,
+    "epochs_completed": 15,
+    "early_stopping_patience": 4,
+    "early_stopping_min_delta": 0.001,
+    "best_validation_accuracy": 0.9439102564102564,
+    "best_validation_macro_f1": 0.9435729025139438,
+    "training_time_seconds": 1358.8172292999989,
+    "inference_time_seconds": 1.4990859999998065,
+    "inference_time_per_image_ms": 9.36928749999879,
+    "inference_images_per_second": 106.73170185034124,
+    "inference_measured_images": 160,
+    "model_size_mb": 42.71821117401123,
+    "total_parameters": 11179077,
+    "trainable_parameters": 11179077,
+    "validation_metrics": {
+        "accuracy": 0.9439102564102564,
+        "macro_precision": 0.9448506871426572,
+        "macro_recall": 0.9441434243100104,
+        "macro_f1": 0.9435729025139438,
+        "weighted_precision": 0.9460853274347186,
+        "weighted_recall": 0.9439102564102564,
+        "weighted_f1": 0.9441080151707522
+    }
+}
