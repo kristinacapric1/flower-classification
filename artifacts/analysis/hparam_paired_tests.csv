@@ -1,0 +1,3 @@
+configuration,compared_to,mean_difference,better_folds,t_statistic,p_value
+resnet18_finetune_lr3e-5,resnet18_finetune,-0.006781259126370065,1,-2.1586834032646416,0.09703215839853445
+resnet18_finetune_lr3e-4,resnet18_finetune,-0.006710063428324431,2,-0.689057495227718,0.5286740442473048

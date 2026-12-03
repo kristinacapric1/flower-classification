@@ -1,0 +1,30 @@
+{
+    "configuration": "resnet18_finetune_lr3e-5",
+    "fold": 3,
+    "best_epoch": 8,
+    "epochs_completed": 12,
+    "early_stopping_patience": 4,
+    "early_stopping_min_delta": 0.001,
+    "best_validation_accuracy": 0.9357945425361156,
+    "best_validation_macro_f1": 0.9361478136166449,
+    "training_time_seconds": 1074.8686157000047,
+    "inference_time_seconds": 1.5544268999947235,
+    "inference_time_per_image_ms": 9.715168124967022,
+    "inference_images_per_second": 102.9318265146744,
+    "inference_measured_images": 160,
+    "model_size_mb": 42.71821117401123,
+    "peak_ram_mb": 1043.85546875,
+    "mean_cpu_percent": 595.1083333333335,
+    "cpu_logical_cores": 12,
+    "total_parameters": 11179077,
+    "trainable_parameters": 11179077,
+    "validation_metrics": {
+        "accuracy": 0.9357945425361156,
+        "macro_precision": 0.9347725224401774,
+        "macro_recall": 0.9381747640081081,
+        "macro_f1": 0.9361478136166449,
+        "weighted_precision": 0.9367292624534784,
+        "weighted_recall": 0.9357945425361156,
+        "weighted_f1": 0.9358987610617123
+    }
+}

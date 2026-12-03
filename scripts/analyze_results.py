@@ -84,6 +84,14 @@ def main():
     else:
         print("Rezultati test skupa ne postoje (pokrenite scripts/evaluate_test.py).")
 
+    if A.hparam_search_available():
+        hp_by_fold, hp_summary, hp_tests = A.hparam_search_results()
+        hp_summary.to_csv(TABLE_DIR / "hparam_summary.csv")
+        hp_tests.to_csv(TABLE_DIR / "hparam_paired_tests.csv", index=False)
+        save(A.plot_hparam_search(hp_by_fold), "12_hparam_search_learning_rate")
+    else:
+        print("Rezultati pretrage hiperparametara ne postoje (pokrenite scripts/run_hparam_search.py).")
+
     print("\nZBIRNI REZULTATI (5-fold CV):")
     print(summary[["id", "accuracy_mean", "macro_f1_mean", "macro_f1_std", "rank_macro_f1"]].round(4).to_string())
     print(f"\nUpareni test {best} vs {second}: t = {significance['t_statistic']:.3f}, "

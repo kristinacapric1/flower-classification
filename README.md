@@ -100,6 +100,7 @@ Za potpuno isto okruženje kao u eksperimentima: `python -m pip install -r requi
 | 6 | `python -m nbconvert --to notebook --execute --inplace notebooks/01_data_audit.ipynb` | analiza skupa, vizualizacije, provera reproduktivnosti čišćenja |
 | 7 | `python scripts/save_environment.py` | verzije biblioteka, OS, hardver, Git commit → `artifacts/environment.json` |
 | 8 | `python scripts/run_all_experiments.py` | 6 konfiguracija × 5 foldova, MLflow logovanje (≈ 7 h na CPU); `--resume` nastavlja prekinuto |
+| 8a | `python scripts/run_hparam_search.py` | optimizacija hiperparametara: stopa učenja 3e-5 / 1e-4 / 3e-4 za ResNet18 fine-tune, isti foldovi i seed-ovi (≈ 3–4 h); `--resume`, `--summary-only` |
 | 9 | `python scripts/analyze_results.py` | tabele i grafikoni iz sačuvanih rezultata → `artifacts/analysis/`, `artifacts/figures/results/` |
 | 10 | `python scripts/evaluate_test.py` | evaluacija 30 modela i ansambala na 550 test fotografija → `artifacts/test_evaluation/` |
 | 11 | `python -m nbconvert --to notebook --execute --inplace notebooks/02_results_analysis.ipynb` | sveska sa analizom rezultata |
@@ -130,6 +131,8 @@ Za svako obučavanje logovani su: hiperparametri, fold, seed, uređaj, broj para
 - **Obučavanje:** AdamW, batch 32, najviše 15 epoha, `ReduceLROnPlateau` nad validacionim gubitkom (faktor 0,5, patience 2), early stopping po validacionom Macro-F1 (patience 4, min_delta 0,001); čuva se epoha sa najvećim Macro-F1.
 - **Seed:** 42 za podelu podataka, 42 + broj folda za obučavanje (Python, NumPy, PyTorch).
 - **Glavna metrika:** Macro-F1 (klase su umereno neuravnotežene).
+- **Optimizacija hiperparametara:** (1) 6 konfiguracija koje variraju arhitekturu, prenos učenja, stopu učenja i augmentaciju; (2) pretraga stope učenja {3e-5, 1e-4, 3e-4} za najbolju konfiguraciju (`scripts/run_hparam_search.py`), uparena po foldovima.
+- **Resursi:** vreme obučavanja i inferencije, veličina modela, broj parametara, a za nova pokretanja i najveća RAM memorija procesa i opterećenje CPU-a (po epohi, u MLflow-u i `summary.json`).
 
 ---
 

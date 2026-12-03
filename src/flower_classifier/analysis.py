@@ -392,3 +392,112 @@ def load_test_ensemble(config, test_dir=TEST_DIR):
         fold_probabilities, targets = load_test_probabilities(config, fold, test_dir)
         probabilities.append(fold_probabilities)
     return np.mean(probabilities, axis=0), targets
+
+
+# ------------------------------------------------------------------ pretraga hiperparametara
+
+HPARAM_DIR = PROJECT_ROOT / "artifacts" / "hparam_search"
+HPARAM_BASE = "resnet18_finetune"
+HPARAM_RUNS = {
+    "resnet18_finetune_lr3e-5": (3e-5, HPARAM_DIR),
+    HPARAM_BASE: (1e-4, RUNS_DIR),
+    "resnet18_finetune_lr3e-4": (3e-4, HPARAM_DIR),
+}
+
+
+def hparam_search_available():
+    return all(
+        (directory / name / f"fold_{fold}" / "summary.json").exists()
+        for name, (_, directory) in HPARAM_RUNS.items()
+        for fold in FOLDS
+    )
+
+
+def hparam_search_results():
+    """Rezultati pretrage stope ucenja: po foldu, zbirno i upareni testovi."""
+    import json
+
+    rows = []
+    for name, (learning_rate, directory) in HPARAM_RUNS.items():
+        for fold in FOLDS:
+            path = directory / name / f"fold_{fold}" / "summary.json"
+            summary = json.loads(path.read_text(encoding="utf-8"))
+            rows.append({
+                "configuration": name,
+                "learning_rate": learning_rate,
+                "fold": fold,
+                "best_epoch": summary["best_epoch"],
+                "epochs_completed": summary["epochs_completed"],
+                "accuracy": summary["validation_metrics"]["accuracy"],
+                "macro_f1": summary["validation_metrics"]["macro_f1"],
+                "training_time_seconds": summary["training_time_seconds"],
+                "peak_ram_mb": summary.get("peak_ram_mb"),
+                "mean_cpu_percent": summary.get("mean_cpu_percent"),
+            })
+    by_fold = pd.DataFrame(rows)
+
+    grouped = by_fold.groupby("configuration", sort=False)
+    summary = grouped[["learning_rate"]].first().join(
+        grouped[["accuracy", "macro_f1", "best_epoch", "epochs_completed",
+                 "training_time_seconds", "peak_ram_mb", "mean_cpu_percent"]].mean().add_suffix("_mean")
+    ).join(grouped[["accuracy", "macro_f1"]].std(ddof=1).add_suffix("_std"))
+    summary = summary.reindex(list(HPARAM_RUNS))
+
+    tests = []
+    base = by_fold[by_fold["configuration"] == HPARAM_BASE].sort_values("fold")["macro_f1"].to_numpy()
+    for name in HPARAM_RUNS:
+        if name == HPARAM_BASE:
+            continue
+        other = by_fold[by_fold["configuration"] == name].sort_values("fold")["macro_f1"].to_numpy()
+        result = stats.ttest_rel(other, base)
+        tests.append({
+            "configuration": name,
+            "compared_to": HPARAM_BASE,
+            "mean_difference": float((other - base).mean()),
+            "better_folds": int((other > base).sum()),
+            "t_statistic": float(result.statistic),
+            "p_value": float(result.pvalue),
+        })
+
+    return by_fold, summary, pd.DataFrame(tests)
+
+
+def plot_hparam_search(by_fold):
+    histories = []
+    for name, (learning_rate, directory) in HPARAM_RUNS.items():
+        for fold in FOLDS:
+            history = pd.read_csv(directory / name / f"fold_{fold}" / "training_history.csv")
+            history["learning_rate"] = learning_rate
+            history["fold"] = fold
+            histories.append(history)
+    histories = pd.concat(histories, ignore_index=True)
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.8))
+    rates = sorted(by_fold["learning_rate"].unique())
+    labels = [f"{rate:.0e}" for rate in rates]
+    means = [by_fold.loc[by_fold["learning_rate"] == rate, "macro_f1"].mean() for rate in rates]
+    stds = [by_fold.loc[by_fold["learning_rate"] == rate, "macro_f1"].std(ddof=1) for rate in rates]
+
+    for fold in FOLDS:
+        values = [by_fold.loc[(by_fold["learning_rate"] == rate) & (by_fold["fold"] == fold), "macro_f1"].iloc[0]
+                  for rate in rates]
+        axes[0].plot(range(len(rates)), values, color="gray", alpha=0.4, marker="o", markersize=4)
+    axes[0].errorbar(range(len(rates)), means, yerr=stds, color="#d62728", marker="s",
+                     markersize=8, linewidth=2.5, capsize=6, label="prosek ± std")
+    axes[0].set_xticks(range(len(rates)), labels)
+    axes[0].set_xlabel("Početna stopa učenja (AdamW)")
+    axes[0].set_ylabel("Validacioni Macro-F1")
+    axes[0].set_title("Pretraga stope učenja — ResNet18 fine-tune (sive linije = foldovi)")
+    axes[0].legend()
+
+    palette = sns.color_palette("viridis", len(rates))
+    for color, rate, label in zip(palette, rates, labels):
+        mean = histories[histories["learning_rate"] == rate].groupby("epoch")["validation_macro_f1"].mean()
+        axes[1].plot(mean.index, mean.values, marker="o", markersize=3, color=color, label=f"lr = {label}")
+    axes[1].set_xlabel("Epoha")
+    axes[1].set_ylabel("Validacioni Macro-F1 (prosek foldova)")
+    axes[1].set_title("Tok obučavanja za različite stope učenja")
+    axes[1].legend()
+
+    fig.tight_layout()
+    return fig

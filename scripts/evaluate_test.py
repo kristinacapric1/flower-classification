@@ -27,6 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from flower_classifier.analysis import CONFIGS, FOLDS, per_class_metrics
+from flower_classifier.configs import get_hparam_search
 from flower_classifier.data import CLASS_NAMES, create_dataloader, load_manifest
 from flower_classifier.engine import DEVICE, calculate_metrics, evaluate_model
 from flower_classifier.predict import load_classifier
@@ -34,6 +35,8 @@ from flower_classifier.utils import save_environment, set_seed
 
 
 RUNS_DIR = PROJECT_ROOT / "artifacts" / "final_runs"
+HPARAM_DIR = PROJECT_ROOT / "artifacts" / "hparam_search"
+HPARAM_CONFIGS = list(get_hparam_search())
 OUTPUT_DIR = PROJECT_ROOT / "artifacts" / "test_evaluation"
 TEST_MANIFEST = PROJECT_ROOT / "artifacts" / "experiment_data" / "independent_test.csv"
 
@@ -47,7 +50,8 @@ def ranking_metrics(targets, probabilities):
 
 
 def evaluate_run(config_name, fold, test_df, batch_size):
-    checkpoint_path = RUNS_DIR / config_name / f"fold_{fold}" / "best_model.pth"
+    runs_dir = HPARAM_DIR if config_name in HPARAM_CONFIGS else RUNS_DIR
+    checkpoint_path = runs_dir / config_name / f"fold_{fold}" / "best_model.pth"
     model, config, class_names, checkpoint = load_classifier(checkpoint_path, device=DEVICE)
 
     if class_names != CLASS_NAMES:
@@ -87,9 +91,19 @@ def evaluate_run(config_name, fold, test_df, batch_size):
     return row
 
 
+def merge_with_existing(new_rows, filename, evaluated_configs):
+    """Zadrzava ranije rezultate drugih konfiguracija (npr. pri evaluaciji samo jedne)."""
+    path = OUTPUT_DIR / filename
+    if not path.exists():
+        return new_rows
+    old_rows = pd.read_csv(path)
+    old_rows = old_rows[~old_rows["configuration"].isin(evaluated_configs)]
+    return pd.concat([old_rows, new_rows], ignore_index=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluacija modela na nezavisnom test skupu.")
-    parser.add_argument("--configs", nargs="+", default=CONFIGS, choices=CONFIGS)
+    parser.add_argument("--configs", nargs="+", default=CONFIGS, choices=CONFIGS + HPARAM_CONFIGS)
     parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args()
 
@@ -113,7 +127,7 @@ def main():
                   f"acc {row['accuracy']:.4f} | macro-F1 {row['macro_f1']:.4f} | "
                   f"AUC {row['macro_auc']:.4f}")
 
-    by_fold = pd.DataFrame(rows)
+    by_fold = merge_with_existing(pd.DataFrame(rows), "test_results_by_fold.csv", args.configs)
     by_fold.to_csv(OUTPUT_DIR / "test_results_by_fold.csv", index=False)
 
     summary_rows = []
@@ -147,7 +161,7 @@ def main():
         per_class = per_class_metrics(targets, ensemble_predictions)
         per_class.to_csv(OUTPUT_DIR / f"per_class_ensemble_{config_name}.csv")
 
-    summary = pd.DataFrame(summary_rows)
+    summary = merge_with_existing(pd.DataFrame(summary_rows), "test_summary.csv", args.configs)
     summary.to_csv(OUTPUT_DIR / "test_summary.csv", index=False)
 
     pd.set_option("display.width", 160)
