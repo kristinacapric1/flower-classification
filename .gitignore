@@ -13,6 +13,8 @@ data/raw/*
 # Tezine modela (velike binarne datoteke)
 *.pth
 *.pt
+# Izuzetak: model koji koristi aplikacija (42,7 MB) - potreban za Docker sliku
+!artifacts/final_runs/resnet18_finetune/fold_1/best_model.pth
 artifacts/pretrained/
 
 # Arhive

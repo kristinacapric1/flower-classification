@@ -1,0 +1,14 @@
+# Svetla tema u bojama projekta: tekst u karticama ostaje citljiv
+# bez obzira na podesavanja pregledaca ili operativnog sistema.
+[theme]
+base = "light"
+primaryColor = "#8b2854"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#fbf1f5"
+textColor = "#2b2b2b"
+
+[server]
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false

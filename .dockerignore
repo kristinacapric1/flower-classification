@@ -1,0 +1,18 @@
+# U sliku ulaze samo app.py, .streamlit/, requirements-docker.txt i jedan model.
+.git
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+data/
+mlruns/
+notebooks/
+tests/
+scripts/
+src/
+*.zip
+*.7z
+*.log
+artifacts/**
+!artifacts/final_runs/resnet18_finetune/fold_1/best_model.pth

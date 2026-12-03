@@ -1,0 +1,5 @@
+# Biblioteke za aplikaciju u Docker kontejneru (bez Jupyter-a, MLflow-a i alata za obucavanje).
+# PyTorch i torchvision se instaliraju posebno, u CPU verziji (vidi Dockerfile).
+streamlit==1.68.0
+pillow==13.0.0
+numpy==2.4.6
