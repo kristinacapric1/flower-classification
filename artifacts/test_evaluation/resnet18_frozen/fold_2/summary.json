@@ -1,0 +1,17 @@
+{
+    "configuration": "resnet18_frozen",
+    "fold": 2,
+    "checkpoint_epoch": 9,
+    "test_loss": 0.34790201501412826,
+    "accuracy": 0.8727272727272727,
+    "macro_precision": 0.8708569655900531,
+    "macro_recall": 0.8740007872244714,
+    "macro_f1": 0.8721957022336773,
+    "weighted_precision": 0.8731901932532147,
+    "weighted_recall": 0.8727272727272727,
+    "weighted_f1": 0.8727311349167228,
+    "macro_auc": 0.9845025662292818,
+    "macro_ap": 0.9508127756903904,
+    "inference_time_per_image_ms": 9.299963750027018,
+    "inference_images_per_second": 107.52730084534952
+}

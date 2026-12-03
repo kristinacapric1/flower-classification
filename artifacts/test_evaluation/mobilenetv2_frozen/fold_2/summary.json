@@ -1,0 +1,17 @@
+{
+    "configuration": "mobilenetv2_frozen",
+    "fold": 2,
+    "checkpoint_epoch": 5,
+    "test_loss": 0.36543842911720276,
+    "accuracy": 0.8981818181818182,
+    "macro_precision": 0.8968921001336685,
+    "macro_recall": 0.900811028639976,
+    "macro_f1": 0.8975865289240991,
+    "weighted_precision": 0.901179601536334,
+    "weighted_recall": 0.8981818181818182,
+    "weighted_f1": 0.8983636198976944,
+    "macro_auc": 0.9889835533919499,
+    "macro_ap": 0.9639011489683182,
+    "inference_time_per_image_ms": 7.669679374976113,
+    "inference_images_per_second": 130.3835468354392
+}
