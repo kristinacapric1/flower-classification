@@ -1,0 +1,10 @@
+# Pokretanje jednom komandom:  docker compose up --build
+# Zaustavljanje:               docker compose down
+services:
+  flower-app:
+    build: .
+    image: flower-classification:1.0
+    container_name: flower-classification
+    ports:
+      - "8501:8501"
+    restart: unless-stopped

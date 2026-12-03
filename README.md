@@ -34,7 +34,17 @@ Domaći zadatak iz predmeta *Veštačka inteligencija sa primenama*.
 
 Najbolja konfiguracija po unakrsnoj validaciji je CFG-4 (ResNet18, fino podešavanje). Razlika prema CFG-6 (MobileNetV2) nije statistički značajna (upareni t-test, t = 1,07, p = 0,35), a na test skupu su dve konfiguracije praktično izjednačene; MobileNetV2 je oko 5 puta manji i brži. Najčešća greška je zamena ruže i lale.
 
-Detaljne tabele: `artifacts/analysis/`, `artifacts/test_evaluation/`; grafikoni: `artifacts/figures/`.
+**Optimizacija hiperparametara** — pretraga stope učenja za CFG-4 (isti foldovi i seed-ovi, `scripts/run_hparam_search.py`):
+
+| Stopa učenja | Macro-F1 (5-fold CV) | Najbolja epoha | Napomena |
+|---|---|---|---|
+| 3·10⁻⁵ | 0,9294 ± 0,0041 | 9,8 | stabilno, ali niže u 4 od 5 foldova (p = 0,097) |
+| **1·10⁻⁴** | **0,9362 ± 0,0067** | 9,4 | **izabrana vrednost — potvrđena pretragom** |
+| 3·10⁻⁴ | 0,9295 ± 0,0222 | 11,8 | najbolji pojedinačni fold (0,9495), ali jedan fold nestabilan (0,8926), p = 0,53 |
+
+Resursi u pretrazi: najveća RAM memorija procesa ≈ 1,0 GB, prosečno opterećenje CPU ≈ 590 % (≈ 6 od 12 logičkih jezgara).
+
+Detaljne tabele: `artifacts/analysis/`, `artifacts/test_evaluation/`, `artifacts/hparam_search/`; grafikoni: `artifacts/figures/`.
 
 ---
 
@@ -57,7 +67,7 @@ Flower_Classification_Project/
 ├── scripts/           komandne skripte (redosled ispod)
 ├── tests/             pytest testovi (podela podataka, arhitekture, analiza)
 ├── artifacts/         rezultati, logovi, tabele, grafikoni, environment.json
-├── mlruns/            MLflow evidencija (35 pokretanja: 30 završnih + 5 probnih)
+├── mlruns/            MLflow evidencija (45 pokretanja: 30 završnih + 10 pretraga + 5 probnih)
 ├── data/raw/          skup fotografija (nije u Git-u, preuzima se skriptom)
 ├── requirements.txt       opsezi verzija
 └── requirements-lock.txt  tačne verzije okruženja (pip freeze)
@@ -84,6 +94,8 @@ python -m pip install -r requirements.txt
 Za potpuno isto okruženje kao u eksperimentima: `python -m pip install -r requirements-lock.txt`
 (Linux/macOS: `source .venv/bin/activate`).
 
+> Windows: skripte koje pokreću obučavanje same postavljaju `PYTHONIOENCODING=utf-8` za podprocese; pri ručnom pokretanju `run_fold.py` u PowerShell-u preporučuje se `$env:PYTHONIOENCODING = "utf-8"` (inače ispis slova „đ“ može da prekine skriptu).
+
 > Ako je `.venv` premešten u drugi folder, pomoćni programi (`pip.exe`, `jupyter.exe`) prestaju da rade. Zato se svi alati pokreću preko `python -m …` (npr. `python -m pip`, `python -m mlflow`, `python -m nbconvert`).
 
 ---
@@ -109,6 +121,32 @@ Za potpuno isto okruženje kao u eksperimentima: `python -m pip install -r requi
 Jedan fold jedne konfiguracije: `python scripts/run_fold.py --config resnet18_finetune --fold 1`
 
 Koraci 9–12 ne zahtevaju ponovno obučavanje (koraci 10 i 12 zahtevaju lokalne `best_model.pth` datoteke).
+
+---
+
+## Aplikacija (Streamlit) i Docker kontejner
+
+Aplikacija `app.py` učitava izabrani model (ResNet18 fine-tune, fold 1 — `artifacts/final_runs/resnet18_finetune/fold_1/best_model.pth`, jedini model koji je u repozitorijumu), primenjuje istu predobradu kao validacija (Resize 184 → CenterCrop 160 → ImageNet normalizacija) i prikazuje prepoznatu vrstu, pouzdanost i verovatnoće svih pet klasa. Ako je pouzdanost manja od 60 %, prikazuje upozorenje.
+
+**Lokalno (bez Docker-a):**
+```powershell
+python -m streamlit run app.py
+```
+
+**Docker** (potreban Docker Desktop):
+```powershell
+docker build -t flower-classification:1.0 .
+docker run --rm -p 8501:8501 --name flower-classification flower-classification:1.0
+```
+ili jednom komandom: `docker compose up --build`. Aplikacija je zatim dostupna na **http://localhost:8501**.
+
+| Fajl | Namena |
+|---|---|
+| `Dockerfile` | `python:3.11-slim`, CPU PyTorch 2.15.0 / torchvision 0.29.2, Streamlit 1.68.0, model, ne-root korisnik, `HEALTHCHECK` |
+| `.dockerignore` | u sliku ulaze samo aplikacija, tema i jedan model |
+| `requirements-docker.txt` | biblioteke aplikacije sa tačnim verzijama |
+| `docker-compose.yml` | pokretanje sa mapiranjem porta 8501 |
+| `.streamlit/config.toml` | svetla tema u bojama projekta |
 
 ---
 
