@@ -1,0 +1,342 @@
+
+===== resnet18_finetune_lr3e-4 | fold 1 | 1/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_1
+=================================================================
+Traceback (most recent call last):
+  File "C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\scripts\run_fold.py", line 46, in <module>
+    train_one_fold(
+  File "C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\src\flower_classifier\engine.py", line 258, in train_one_fold
+    print("Ure\u0111aj:", DEVICE)
+  File "C:\Users\MarkoS\AppData\Local\Python\pythoncore-3.11-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u0111' in position 3: character maps to <undefined>
+
+===== resnet18_finetune_lr3e-4 | fold 1 | 1/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_1
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2492
+Validacione fotografije: 624
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.5590 | Train acc: 0.7917 | Val loss: 0.2978 | Val acc: 0.8782 | Val F1: 0.8768
+Epoh 02/15 | Train loss: 0.2659 | Train acc: 0.9013 | Val loss: 0.2925 | Val acc: 0.8926 | Val F1: 0.8918
+Epoh 03/15 | Train loss: 0.2045 | Train acc: 0.9250 | Val loss: 0.2803 | Val acc: 0.8974 | Val F1: 0.8954
+Epoh 04/15 | Train loss: 0.1508 | Train acc: 0.9422 | Val loss: 0.4109 | Val acc: 0.8862 | Val F1: 0.8854
+Epoh 05/15 | Train loss: 0.1595 | Train acc: 0.9466 | Val loss: 0.3731 | Val acc: 0.8894 | Val F1: 0.8870
+Epoh 06/15 | Train loss: 0.1228 | Train acc: 0.9587 | Val loss: 0.2686 | Val acc: 0.9119 | Val F1: 0.9109
+Epoh 07/15 | Train loss: 0.1026 | Train acc: 0.9627 | Val loss: 0.2716 | Val acc: 0.9183 | Val F1: 0.9157
+Epoh 08/15 | Train loss: 0.1071 | Train acc: 0.9631 | Val loss: 0.3143 | Val acc: 0.8942 | Val F1: 0.8941
+Epoh 09/15 | Train loss: 0.0841 | Train acc: 0.9743 | Val loss: 0.3062 | Val acc: 0.9103 | Val F1: 0.9094
+Epoh 10/15 | Train loss: 0.0461 | Train acc: 0.9843 | Val loss: 0.2678 | Val acc: 0.9279 | Val F1: 0.9265
+Epoh 11/15 | Train loss: 0.0309 | Train acc: 0.9924 | Val loss: 0.2641 | Val acc: 0.9295 | Val F1: 0.9276
+Epoh 12/15 | Train loss: 0.0214 | Train acc: 0.9952 | Val loss: 0.2690 | Val acc: 0.9183 | Val F1: 0.9164
+Epoh 13/15 | Train loss: 0.0154 | Train acc: 0.9956 | Val loss: 0.2869 | Val acc: 0.9263 | Val F1: 0.9245
+Epoh 14/15 | Train loss: 0.0104 | Train acc: 0.9980 | Val loss: 0.2520 | Val acc: 0.9391 | Val F1: 0.9382
+Epoh 15/15 | Train loss: 0.0089 | Train acc: 0.9984 | Val loss: 0.2281 | Val acc: 0.9375 | Val F1: 0.9368
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 14
+Najbolji validation Macro F1: 0.9382
+Validaciona tačnost: 0.9391
+Vreme treniranja: 1449.75 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-4\fold_1
+
+===== resnet18_finetune_lr3e-4 | fold 2 | 2/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_2
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.5091 | Train acc: 0.8067 | Val loss: 0.4493 | Val acc: 0.8202 | Val F1: 0.8068
+Epoh 02/15 | Train loss: 0.2534 | Train acc: 0.9105 | Val loss: 0.5156 | Val acc: 0.8379 | Val F1: 0.8317
+Epoh 03/15 | Train loss: 0.2163 | Train acc: 0.9202 | Val loss: 0.4546 | Val acc: 0.8652 | Val F1: 0.8631
+Epoh 04/15 | Train loss: 0.1376 | Train acc: 0.9551 | Val loss: 0.5567 | Val acc: 0.8395 | Val F1: 0.8333
+Epoh 05/15 | Train loss: 0.0819 | Train acc: 0.9703 | Val loss: 0.2516 | Val acc: 0.9197 | Val F1: 0.9174
+Epoh 06/15 | Train loss: 0.0430 | Train acc: 0.9872 | Val loss: 0.2210 | Val acc: 0.9165 | Val F1: 0.9147
+Epoh 07/15 | Train loss: 0.0406 | Train acc: 0.9896 | Val loss: 0.3211 | Val acc: 0.8909 | Val F1: 0.8878
+Epoh 08/15 | Train loss: 0.0251 | Train acc: 0.9916 | Val loss: 0.2568 | Val acc: 0.9310 | Val F1: 0.9306
+Epoh 09/15 | Train loss: 0.0372 | Train acc: 0.9872 | Val loss: 0.2932 | Val acc: 0.9278 | Val F1: 0.9256
+Epoh 10/15 | Train loss: 0.0240 | Train acc: 0.9940 | Val loss: 0.2417 | Val acc: 0.9374 | Val F1: 0.9362
+Epoh 11/15 | Train loss: 0.0102 | Train acc: 0.9976 | Val loss: 0.2041 | Val acc: 0.9390 | Val F1: 0.9375
+Epoh 12/15 | Train loss: 0.0094 | Train acc: 0.9976 | Val loss: 0.2094 | Val acc: 0.9390 | Val F1: 0.9377
+Epoh 13/15 | Train loss: 0.0105 | Train acc: 0.9968 | Val loss: 0.2247 | Val acc: 0.9326 | Val F1: 0.9310
+Epoh 14/15 | Train loss: 0.0105 | Train acc: 0.9972 | Val loss: 0.2115 | Val acc: 0.9422 | Val F1: 0.9410
+Epoh 15/15 | Train loss: 0.0090 | Train acc: 0.9980 | Val loss: 0.2215 | Val acc: 0.9358 | Val F1: 0.9344
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 14
+Najbolji validation Macro F1: 0.941
+Validaciona tačnost: 0.9422
+Vreme treniranja: 1375.63 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-4\fold_2
+
+===== resnet18_finetune_lr3e-4 | fold 3 | 3/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_3
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.5165 | Train acc: 0.8075 | Val loss: 0.3437 | Val acc: 0.8764 | Val F1: 0.8745
+Epoh 02/15 | Train loss: 0.2746 | Train acc: 0.9045 | Val loss: 0.4177 | Val acc: 0.8732 | Val F1: 0.8716
+Epoh 03/15 | Train loss: 0.2035 | Train acc: 0.9262 | Val loss: 0.2535 | Val acc: 0.9246 | Val F1: 0.9242
+Epoh 04/15 | Train loss: 0.1961 | Train acc: 0.9326 | Val loss: 0.2797 | Val acc: 0.9005 | Val F1: 0.9003
+Epoh 05/15 | Train loss: 0.1268 | Train acc: 0.9539 | Val loss: 0.3321 | Val acc: 0.9053 | Val F1: 0.9057
+Epoh 06/15 | Train loss: 0.1246 | Train acc: 0.9543 | Val loss: 0.3211 | Val acc: 0.8957 | Val F1: 0.8923
+Epoh 07/15 | Train loss: 0.0576 | Train acc: 0.9819 | Val loss: 0.2329 | Val acc: 0.9246 | Val F1: 0.9253
+Epoh 08/15 | Train loss: 0.0447 | Train acc: 0.9880 | Val loss: 0.2524 | Val acc: 0.9278 | Val F1: 0.9277
+Epoh 09/15 | Train loss: 0.0216 | Train acc: 0.9944 | Val loss: 0.2341 | Val acc: 0.9342 | Val F1: 0.9336
+Epoh 10/15 | Train loss: 0.0260 | Train acc: 0.9944 | Val loss: 0.2352 | Val acc: 0.9310 | Val F1: 0.9306
+Epoh 11/15 | Train loss: 0.0163 | Train acc: 0.9964 | Val loss: 0.1870 | Val acc: 0.9454 | Val F1: 0.9451
+Epoh 12/15 | Train loss: 0.0146 | Train acc: 0.9956 | Val loss: 0.1860 | Val acc: 0.9486 | Val F1: 0.9495
+Epoh 13/15 | Train loss: 0.0112 | Train acc: 0.9968 | Val loss: 0.1813 | Val acc: 0.9422 | Val F1: 0.9419
+Epoh 14/15 | Train loss: 0.0088 | Train acc: 0.9988 | Val loss: 0.1953 | Val acc: 0.9454 | Val F1: 0.9462
+Epoh 15/15 | Train loss: 0.0095 | Train acc: 0.9972 | Val loss: 0.1925 | Val acc: 0.9470 | Val F1: 0.9473
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 12
+Najbolji validation Macro F1: 0.9495
+Validaciona tačnost: 0.9486
+Vreme treniranja: 1379.56 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-4\fold_3
+
+===== resnet18_finetune_lr3e-4 | fold 4 | 4/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_4
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.5151 | Train acc: 0.8127 | Val loss: 0.3531 | Val acc: 0.8764 | Val F1: 0.8748
+Epoh 02/15 | Train loss: 0.2446 | Train acc: 0.9089 | Val loss: 0.4189 | Val acc: 0.8459 | Val F1: 0.8413
+Epoh 03/15 | Train loss: 0.2058 | Train acc: 0.9274 | Val loss: 0.4391 | Val acc: 0.8748 | Val F1: 0.8734
+Epoh 04/15 | Train loss: 0.1802 | Train acc: 0.9334 | Val loss: 0.3588 | Val acc: 0.8892 | Val F1: 0.8890
+Epoh 05/15 | Train loss: 0.0945 | Train acc: 0.9683 | Val loss: 0.3302 | Val acc: 0.9021 | Val F1: 0.8989
+Epoh 06/15 | Train loss: 0.0573 | Train acc: 0.9795 | Val loss: 0.2604 | Val acc: 0.9037 | Val F1: 0.9025
+Epoh 07/15 | Train loss: 0.0342 | Train acc: 0.9912 | Val loss: 0.2677 | Val acc: 0.9149 | Val F1: 0.9139
+Epoh 08/15 | Train loss: 0.0269 | Train acc: 0.9924 | Val loss: 0.2568 | Val acc: 0.9197 | Val F1: 0.9188
+Epoh 09/15 | Train loss: 0.0257 | Train acc: 0.9944 | Val loss: 0.2832 | Val acc: 0.9197 | Val F1: 0.9175
+Epoh 10/15 | Train loss: 0.0283 | Train acc: 0.9900 | Val loss: 0.2587 | Val acc: 0.9213 | Val F1: 0.9204
+Epoh 11/15 | Train loss: 0.0312 | Train acc: 0.9920 | Val loss: 0.2889 | Val acc: 0.9069 | Val F1: 0.9068
+Epoh 12/15 | Train loss: 0.0185 | Train acc: 0.9956 | Val loss: 0.2485 | Val acc: 0.9213 | Val F1: 0.9209
+Epoh 13/15 | Train loss: 0.0094 | Train acc: 0.9980 | Val loss: 0.2645 | Val acc: 0.9246 | Val F1: 0.9241
+Epoh 14/15 | Train loss: 0.0093 | Train acc: 0.9980 | Val loss: 0.2551 | Val acc: 0.9262 | Val F1: 0.9257
+Epoh 15/15 | Train loss: 0.0076 | Train acc: 0.9976 | Val loss: 0.2604 | Val acc: 0.9262 | Val F1: 0.9261
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 15
+Najbolji validation Macro F1: 0.9261
+Validaciona tačnost: 0.9262
+Vreme treniranja: 1355.21 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-4\fold_4
+
+===== resnet18_finetune_lr3e-4 | fold 5 | 5/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-4_fold_5
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.5183 | Train acc: 0.8175 | Val loss: 0.4214 | Val acc: 0.8604 | Val F1: 0.8557
+Epoh 02/15 | Train loss: 0.2773 | Train acc: 0.8973 | Val loss: 0.3722 | Val acc: 0.8876 | Val F1: 0.8866
+Epoh 03/15 | Train loss: 0.1911 | Train acc: 0.9390 | Val loss: 0.4263 | Val acc: 0.8732 | Val F1: 0.8722
+Epoh 04/15 | Train loss: 0.1491 | Train acc: 0.9479 | Val loss: 0.3535 | Val acc: 0.8957 | Val F1: 0.8926
+Epoh 05/15 | Train loss: 0.1354 | Train acc: 0.9535 | Val loss: 0.3274 | Val acc: 0.8909 | Val F1: 0.8903
+Epoh 06/15 | Train loss: 0.1404 | Train acc: 0.9487 | Val loss: 0.3867 | Val acc: 0.8876 | Val F1: 0.8859
+Epoh 07/15 | Train loss: 0.1132 | Train acc: 0.9643 | Val loss: 0.3393 | Val acc: 0.8941 | Val F1: 0.8916
+Epoh 08/15 | Train loss: 0.0708 | Train acc: 0.9743 | Val loss: 0.3720 | Val acc: 0.8892 | Val F1: 0.8883
+Early stopping: Macro F1 nije poboljsan za najmanje 0.0010 tokom 4 uzastopnih epoha.
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 4
+Najbolji validation Macro F1: 0.8926
+Validaciona tačnost: 0.8957
+Vreme treniranja: 715.96 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-4\fold_5
+
+===== resnet18_finetune_lr3e-5 | fold 1 | 6/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-5_fold_1
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2492
+Validacione fotografije: 624
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.8828 | Train acc: 0.6814 | Val loss: 0.4465 | Val acc: 0.8510 | Val F1: 0.8495
+Epoh 02/15 | Train loss: 0.3938 | Train acc: 0.8696 | Val loss: 0.3154 | Val acc: 0.8894 | Val F1: 0.8887
+Epoh 03/15 | Train loss: 0.2703 | Train acc: 0.9145 | Val loss: 0.2851 | Val acc: 0.8910 | Val F1: 0.8905
+Epoh 04/15 | Train loss: 0.1941 | Train acc: 0.9402 | Val loss: 0.2699 | Val acc: 0.8974 | Val F1: 0.8968
+Epoh 05/15 | Train loss: 0.1492 | Train acc: 0.9575 | Val loss: 0.2462 | Val acc: 0.9087 | Val F1: 0.9082
+Epoh 06/15 | Train loss: 0.1154 | Train acc: 0.9687 | Val loss: 0.2058 | Val acc: 0.9279 | Val F1: 0.9275
+Epoh 07/15 | Train loss: 0.0855 | Train acc: 0.9791 | Val loss: 0.2139 | Val acc: 0.9231 | Val F1: 0.9230
+Epoh 08/15 | Train loss: 0.0764 | Train acc: 0.9791 | Val loss: 0.2109 | Val acc: 0.9215 | Val F1: 0.9215
+Epoh 09/15 | Train loss: 0.0556 | Train acc: 0.9888 | Val loss: 0.2192 | Val acc: 0.9279 | Val F1: 0.9275
+Epoh 10/15 | Train loss: 0.0408 | Train acc: 0.9928 | Val loss: 0.2282 | Val acc: 0.9183 | Val F1: 0.9181
+Early stopping: Macro F1 nije poboljsan za najmanje 0.0010 tokom 4 uzastopnih epoha.
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 6
+Najbolji validation Macro F1: 0.9275
+Validaciona tačnost: 0.9279
+Vreme treniranja: 896.67 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-5\fold_1
+
+===== resnet18_finetune_lr3e-5 | fold 2 | 7/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-5_fold_2
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.8299 | Train acc: 0.7104 | Val loss: 0.4414 | Val acc: 0.8491 | Val F1: 0.8464
+Epoh 02/15 | Train loss: 0.3536 | Train acc: 0.8837 | Val loss: 0.3418 | Val acc: 0.8748 | Val F1: 0.8702
+Epoh 03/15 | Train loss: 0.2623 | Train acc: 0.9101 | Val loss: 0.2876 | Val acc: 0.9005 | Val F1: 0.8979
+Epoh 04/15 | Train loss: 0.1806 | Train acc: 0.9450 | Val loss: 0.2579 | Val acc: 0.8989 | Val F1: 0.8956
+Epoh 05/15 | Train loss: 0.1360 | Train acc: 0.9595 | Val loss: 0.2366 | Val acc: 0.9117 | Val F1: 0.9089
+Epoh 06/15 | Train loss: 0.1037 | Train acc: 0.9683 | Val loss: 0.2440 | Val acc: 0.9101 | Val F1: 0.9078
+Epoh 07/15 | Train loss: 0.0918 | Train acc: 0.9719 | Val loss: 0.2365 | Val acc: 0.9149 | Val F1: 0.9115
+Epoh 08/15 | Train loss: 0.0566 | Train acc: 0.9888 | Val loss: 0.2276 | Val acc: 0.9230 | Val F1: 0.9215
+Epoh 09/15 | Train loss: 0.0591 | Train acc: 0.9868 | Val loss: 0.2325 | Val acc: 0.9133 | Val F1: 0.9108
+Epoh 10/15 | Train loss: 0.0446 | Train acc: 0.9900 | Val loss: 0.2164 | Val acc: 0.9181 | Val F1: 0.9160
+Epoh 11/15 | Train loss: 0.0344 | Train acc: 0.9944 | Val loss: 0.2199 | Val acc: 0.9181 | Val F1: 0.9158
+Epoh 12/15 | Train loss: 0.0295 | Train acc: 0.9956 | Val loss: 0.2168 | Val acc: 0.9278 | Val F1: 0.9267
+Epoh 13/15 | Train loss: 0.0263 | Train acc: 0.9952 | Val loss: 0.2189 | Val acc: 0.9213 | Val F1: 0.9190
+Epoh 14/15 | Train loss: 0.0227 | Train acc: 0.9968 | Val loss: 0.2158 | Val acc: 0.9246 | Val F1: 0.9225
+Epoh 15/15 | Train loss: 0.0253 | Train acc: 0.9936 | Val loss: 0.2366 | Val acc: 0.9165 | Val F1: 0.9137
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 12
+Najbolji validation Macro F1: 0.9267
+Validaciona tačnost: 0.9278
+Vreme treniranja: 1349.42 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-5\fold_2
+
+===== resnet18_finetune_lr3e-5 | fold 3 | 8/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-5_fold_3
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.8629 | Train acc: 0.6911 | Val loss: 0.4214 | Val acc: 0.8668 | Val F1: 0.8665
+Epoh 02/15 | Train loss: 0.3813 | Train acc: 0.8744 | Val loss: 0.3086 | Val acc: 0.8909 | Val F1: 0.8919
+Epoh 03/15 | Train loss: 0.2569 | Train acc: 0.9282 | Val loss: 0.2612 | Val acc: 0.9133 | Val F1: 0.9135
+Epoh 04/15 | Train loss: 0.2055 | Train acc: 0.9330 | Val loss: 0.2382 | Val acc: 0.9133 | Val F1: 0.9135
+Epoh 05/15 | Train loss: 0.1410 | Train acc: 0.9607 | Val loss: 0.2252 | Val acc: 0.9246 | Val F1: 0.9248
+Epoh 06/15 | Train loss: 0.1097 | Train acc: 0.9711 | Val loss: 0.2125 | Val acc: 0.9278 | Val F1: 0.9275
+Epoh 07/15 | Train loss: 0.0763 | Train acc: 0.9807 | Val loss: 0.2005 | Val acc: 0.9230 | Val F1: 0.9237
+Epoh 08/15 | Train loss: 0.0739 | Train acc: 0.9799 | Val loss: 0.2032 | Val acc: 0.9358 | Val F1: 0.9361
+Epoh 09/15 | Train loss: 0.0549 | Train acc: 0.9880 | Val loss: 0.1982 | Val acc: 0.9358 | Val F1: 0.9360
+Epoh 10/15 | Train loss: 0.0510 | Train acc: 0.9872 | Val loss: 0.2057 | Val acc: 0.9358 | Val F1: 0.9354
+Epoh 11/15 | Train loss: 0.0410 | Train acc: 0.9888 | Val loss: 0.1986 | Val acc: 0.9326 | Val F1: 0.9319
+Epoh 12/15 | Train loss: 0.0382 | Train acc: 0.9920 | Val loss: 0.2117 | Val acc: 0.9342 | Val F1: 0.9341
+Early stopping: Macro F1 nije poboljsan za najmanje 0.0010 tokom 4 uzastopnih epoha.
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 8
+Najbolji validation Macro F1: 0.9361
+Validaciona tačnost: 0.9358
+Vreme treniranja: 1074.87 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-5\fold_3
+
+===== resnet18_finetune_lr3e-5 | fold 4 | 9/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-5_fold_4
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.8584 | Train acc: 0.6799 | Val loss: 0.4637 | Val acc: 0.8427 | Val F1: 0.8386
+Epoh 02/15 | Train loss: 0.3636 | Train acc: 0.8789 | Val loss: 0.3504 | Val acc: 0.8764 | Val F1: 0.8735
+Epoh 03/15 | Train loss: 0.2584 | Train acc: 0.9166 | Val loss: 0.2950 | Val acc: 0.8909 | Val F1: 0.8883
+Epoh 04/15 | Train loss: 0.1986 | Train acc: 0.9354 | Val loss: 0.2686 | Val acc: 0.9053 | Val F1: 0.9038
+Epoh 05/15 | Train loss: 0.1383 | Train acc: 0.9623 | Val loss: 0.2664 | Val acc: 0.9165 | Val F1: 0.9150
+Epoh 06/15 | Train loss: 0.1090 | Train acc: 0.9699 | Val loss: 0.2609 | Val acc: 0.9197 | Val F1: 0.9185
+Epoh 07/15 | Train loss: 0.0874 | Train acc: 0.9783 | Val loss: 0.2520 | Val acc: 0.9149 | Val F1: 0.9134
+Epoh 08/15 | Train loss: 0.0636 | Train acc: 0.9836 | Val loss: 0.2544 | Val acc: 0.9149 | Val F1: 0.9137
+Epoh 09/15 | Train loss: 0.0570 | Train acc: 0.9852 | Val loss: 0.2538 | Val acc: 0.9197 | Val F1: 0.9192
+Epoh 10/15 | Train loss: 0.0404 | Train acc: 0.9924 | Val loss: 0.2440 | Val acc: 0.9230 | Val F1: 0.9222
+Epoh 11/15 | Train loss: 0.0327 | Train acc: 0.9952 | Val loss: 0.2290 | Val acc: 0.9262 | Val F1: 0.9247
+Epoh 12/15 | Train loss: 0.0313 | Train acc: 0.9940 | Val loss: 0.2463 | Val acc: 0.9246 | Val F1: 0.9228
+Epoh 13/15 | Train loss: 0.0277 | Train acc: 0.9940 | Val loss: 0.2475 | Val acc: 0.9262 | Val F1: 0.9250
+Epoh 14/15 | Train loss: 0.0246 | Train acc: 0.9948 | Val loss: 0.2537 | Val acc: 0.9310 | Val F1: 0.9299
+Epoh 15/15 | Train loss: 0.0196 | Train acc: 0.9972 | Val loss: 0.2506 | Val acc: 0.9310 | Val F1: 0.9303
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 15
+Najbolji validation Macro F1: 0.9303
+Validaciona tačnost: 0.931
+Vreme treniranja: 1348.12 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-5\fold_4
+
+===== resnet18_finetune_lr3e-5 | fold 5 | 10/10 =====
+Ucitane lokalne tezine: resnet18-f37072fd.pth
+
+=================================================================
+EKSPERIMENT: resnet18_finetune_lr3e-5_fold_5
+=================================================================
+Uređaj: cpu
+Trening fotografija: 2493
+Validacione fotografije: 623
+Broj epoha: 15
+Veličina modela (MB): 42.718
+Epoh 01/15 | Train loss: 0.8553 | Train acc: 0.6919 | Val loss: 0.4566 | Val acc: 0.8555 | Val F1: 0.8540
+Epoh 02/15 | Train loss: 0.3775 | Train acc: 0.8744 | Val loss: 0.3450 | Val acc: 0.8796 | Val F1: 0.8789
+Epoh 03/15 | Train loss: 0.2619 | Train acc: 0.9101 | Val loss: 0.2948 | Val acc: 0.8989 | Val F1: 0.8981
+Epoh 04/15 | Train loss: 0.1793 | Train acc: 0.9491 | Val loss: 0.2753 | Val acc: 0.9005 | Val F1: 0.8993
+Epoh 05/15 | Train loss: 0.1423 | Train acc: 0.9551 | Val loss: 0.2466 | Val acc: 0.9133 | Val F1: 0.9123
+Epoh 06/15 | Train loss: 0.1175 | Train acc: 0.9647 | Val loss: 0.2548 | Val acc: 0.9101 | Val F1: 0.9089
+Epoh 07/15 | Train loss: 0.0842 | Train acc: 0.9807 | Val loss: 0.2410 | Val acc: 0.9262 | Val F1: 0.9250
+Epoh 08/15 | Train loss: 0.0679 | Train acc: 0.9852 | Val loss: 0.2365 | Val acc: 0.9278 | Val F1: 0.9262
+Epoh 09/15 | Train loss: 0.0508 | Train acc: 0.9876 | Val loss: 0.2419 | Val acc: 0.9197 | Val F1: 0.9186
+Epoh 10/15 | Train loss: 0.0513 | Train acc: 0.9872 | Val loss: 0.2437 | Val acc: 0.9246 | Val F1: 0.9228
+Epoh 11/15 | Train loss: 0.0407 | Train acc: 0.9916 | Val loss: 0.2399 | Val acc: 0.9246 | Val F1: 0.9232
+Epoh 12/15 | Train loss: 0.0235 | Train acc: 0.9976 | Val loss: 0.2536 | Val acc: 0.9181 | Val F1: 0.9162
+Early stopping: Macro F1 nije poboljsan za najmanje 0.0010 tokom 4 uzastopnih epoha.
+
+EKSPERIMENT ZAVRSEN.
+Najbolja epoha: 8
+Najbolji validation Macro F1: 0.9262
+Validaciona tačnost: 0.9278
+Vreme treniranja: 1080.81 sekundi
+Rezultati: C:\Users\MarkoS\Desktop\New folder (2)\Flower Clasification\Flower_Classification_Project\artifacts\hparam_search\resnet18_finetune_lr3e-5\fold_5

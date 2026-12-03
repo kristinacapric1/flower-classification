@@ -1,0 +1,27 @@
+{
+    "timestamp_utc": "2026-12-03T01:11:27+00:00",
+    "python_version": "3.11.9",
+    "platform": "Windows-10-10.0.26100-SP0",
+    "processor": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_logical_cores": 12,
+    "ram_gb": 23.91,
+    "torch_threads": 6,
+    "cuda_available": false,
+    "device": "cpu",
+    "git_commit": "13e28dec5308d193ca1b5df24b76aba2278410a2",
+    "packages": {
+        "torch": "2.15.0",
+        "torchvision": "0.29.2",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.17.1",
+        "Pillow": "13.0.0",
+        "matplotlib": "3.11.2",
+        "seaborn": "0.13.2",
+        "mlflow": "2.22.5",
+        "streamlit": "1.68.0",
+        "jupyter": "1.1.1"
+    }
+}
