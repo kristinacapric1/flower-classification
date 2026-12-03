@@ -1,22 +1,77 @@
 # Flower Classification (PyTorch)
 
-Rebuilt starter project. Target: five classes from TensorFlow Flower Photos:
-daisy, dandelion, roses, sunflowers, tulips.
+Klasifikacija fotografija cveća u pet klasa — **bela rada (daisy), maslačak (dandelion), ruža (roses), suncokret (sunflowers) i lala (tulips)** — konvolucionim neuronskim mrežama u PyTorch-u.
 
-## Important
-The previous run stopped during dataset download because Python's `urllib` tried to
-load a malformed certificate from the Windows certificate store:
-`ssl.SSLError: [ASN1] nested asn1 error (_ssl.c:4047)`.
-The old `SSL_CERT_FILE` setting did not help because `urllib` still initialized
-the Windows default certificate context. This version downloads with `requests`
-and explicitly uses the CA bundle supplied by `certifi`; certificate verification
-remains enabled.
+Projekat obuhvata analizu i čišćenje skupa podataka u Jupyter svesci, poređenje **6 konfiguracija modela** petostrukom stratifikovanom unakrsnom validacijom (**30 obučavanja**), automatsko logovanje eksperimenata u **MLflow**, evidentiranje verzija biblioteka i procenu na **nezavisnom test skupu**.
 
-## Windows PowerShell
+Domaći zadatak iz predmeta *Veštačka inteligencija sa primenama*.
+
+---
+
+## Rezultati
+
+**Petostruka unakrsna validacija** (razvojni skup, 3.116 fotografija; srednja vrednost ± std po foldovima):
+
+| ID | Konfiguracija | Accuracy | Macro-F1 | Veličina | Inferencija (CPU) |
+|---|---|---|---|---|---|
+| CFG-1 | `cnn_3blocks_baseline` | 0,7147 ± 0,0137 | 0,7102 ± 0,0168 | 0,43 MB | 6,3 ms |
+| CFG-2 | `cnn_4blocks_strong_aug` | 0,7067 ± 0,0418 | 0,7015 ± 0,0422 | 1,63 MB | 7,1 ms |
+| CFG-3 | `resnet18_frozen` | 0,8707 ± 0,0089 | 0,8699 ± 0,0095 | 42,72 MB | 9,5 ms |
+| **CFG-4** | **`resnet18_finetune`** | **0,9368 ± 0,0062** | **0,9362 ± 0,0067** | 42,72 MB | 9,6 ms |
+| CFG-5 | `mobilenetv2_frozen` | 0,8883 ± 0,0131 | 0,8867 ± 0,0143 | 8,74 MB | 7,4 ms |
+| CFG-6 | `mobilenetv2_finetune` | 0,9329 ± 0,0118 | 0,9322 ± 0,0123 | 8,74 MB | 7,3 ms |
+
+**Nezavisni test skup** (550 fotografija, nije korišćen ni za obučavanje ni za izbor modela):
+
+| ID | Macro-F1 (prosek 5 fold-modela) | Macro-F1 (ansambl 5 modela) | Macro AUC (ansambl) |
+|---|---|---|---|
+| CFG-1 | 0,7138 ± 0,0137 | 0,7208 | 0,9375 |
+| CFG-2 | 0,7107 ± 0,0274 | 0,7284 | 0,9403 |
+| CFG-3 | 0,8798 ± 0,0075 | 0,8901 | 0,9859 |
+| CFG-4 | 0,9406 ± 0,0052 | 0,9554 | 0,9968 |
+| CFG-5 | 0,9056 ± 0,0093 | 0,9135 | 0,9919 |
+| CFG-6 | 0,9469 ± 0,0053 | 0,9571 | 0,9974 |
+
+Najbolja konfiguracija po unakrsnoj validaciji je CFG-4 (ResNet18, fino podešavanje). Razlika prema CFG-6 (MobileNetV2) nije statistički značajna (upareni t-test, t = 1,07, p = 0,35), a na test skupu su dve konfiguracije praktično izjednačene; MobileNetV2 je oko 5 puta manji i brži. Najčešća greška je zamena ruže i lale.
+
+Detaljne tabele: `artifacts/analysis/`, `artifacts/test_evaluation/`; grafikoni: `artifacts/figures/`.
+
+---
+
+## Struktura projekta
+
+```
+Flower_Classification_Project/
+├── notebooks/
+│   ├── 01_data_audit.ipynb          analiza, validacija i čišćenje skupa (izvršena)
+│   └── 02_results_analysis.ipynb    poređenje konfiguracija, MLflow, ROC/PR, test (izvršena)
+├── src/flower_classifier/
+│   ├── audit.py       učitavanje, EXIF/RGB validacija, SHA-256 čišćenje, obeležja slika
+│   ├── data.py        manifest, transformacije (augmentacija), Dataset i DataLoader
+│   ├── configs.py     6 konfiguracija eksperimenata (CFG-1 … CFG-6)
+│   ├── models.py      CustomCNN, ResNet18, MobileNetV2
+│   ├── engine.py      obučavanje jednog folda, early stopping, metrike, MLflow
+│   ├── analysis.py    tabele i grafikoni rezultata
+│   ├── predict.py     učitavanje checkpoint-a i predviđanje
+│   └── utils.py       seed, verzije biblioteka, hardver, Git commit
+├── scripts/           komandne skripte (redosled ispod)
+├── tests/             pytest testovi (podela podataka, arhitekture, analiza)
+├── artifacts/         rezultati, logovi, tabele, grafikoni, environment.json
+├── mlruns/            MLflow evidencija (35 pokretanja: 30 završnih + 5 probnih)
+├── data/raw/          skup fotografija (nije u Git-u, preuzima se skriptom)
+├── requirements.txt       opsezi verzija
+└── requirements-lock.txt  tačne verzije okruženja (pip freeze)
+```
+
+U Git-u nisu težine modela (`*.pth`, ≈ 600 MB) ni fotografije; sve ostalo potrebno za proveru rezultata (logovi, metrike po epohi, predikcije, MLflow) jeste.
+
+---
+
+## Instalacija (Windows, PowerShell)
+
 ```powershell
-cd "$HOME\Desktop"
-Expand-Archive .\Flower_Classification_Project.zip -DestinationPath . -Force
-cd .\Flower_Classification_Project
+git clone https://github.com/kristinacapric5/flower-classification.git
+cd flower-classification
 
 py -3.11 -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
@@ -24,22 +79,81 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-
-python scripts\download_data.py
-python scripts\audit_data.py
 ```
 
-Do not run the old `urllib.request.urlretrieve` downloader. Do not disable SSL
-verification and do not edit the Windows certificate store as a workaround.
+Za potpuno isto okruženje kao u eksperimentima: `python -m pip install -r requirements-lock.txt`
+(Linux/macOS: `source .venv/bin/activate`).
 
-## Expected layout
-- `data/raw/flower_photos/` downloaded dataset
-- `artifacts/data_audit/` audit CSV and JSON reports
-- `src/flower_classifier/` reusable project modules
-- `scripts/` command-line entry points
-- `tests/` basic integrity tests
+> Ako je `.venv` premešten u drugi folder, pomoćni programi (`pip.exe`, `jupyter.exe`) prestaju da rade. Zato se svi alati pokreću preko `python -m …` (npr. `python -m pip`, `python -m mlflow`, `python -m nbconvert`).
 
-This starter archive restores the project foundation and fixes the known download
-failure. The complete six-configuration / five-fold training pipeline must be
-reconstructed and validated against the original scripts/results before treating
-new runs as final experimental evidence.
+---
+
+## Redosled pokretanja
+
+| # | Komanda | Šta radi |
+|---|---|---|
+| 1 | `python scripts/download_data.py` | preuzima TensorFlow Flower Photos (3.670 fotografija) |
+| 2 | `python scripts/download_weights.py` | preuzima ImageNet težine ResNet18 i MobileNetV2 (provera SHA-256) |
+| 3 | `python scripts/audit_data.py` | inventar, dimenzije, SHA-256 duplikati → `artifacts/data_audit/` |
+| 4 | `python scripts/prepare_dataset.py` | čišćenje (nečitljive datoteke, duplikati, konflikti oznaka) → `artifacts/data_preparation/` |
+| 5 | `python scripts/create_splits.py` | 15 % nezavisni test + 5 stratifikovanih foldova (seed 42) → `artifacts/experiment_data/` |
+| 6 | `python -m nbconvert --to notebook --execute --inplace notebooks/01_data_audit.ipynb` | analiza skupa, vizualizacije, provera reproduktivnosti čišćenja |
+| 7 | `python scripts/save_environment.py` | verzije biblioteka, OS, hardver, Git commit → `artifacts/environment.json` |
+| 8 | `python scripts/run_all_experiments.py` | 6 konfiguracija × 5 foldova, MLflow logovanje (≈ 7 h na CPU); `--resume` nastavlja prekinuto |
+| 9 | `python scripts/analyze_results.py` | tabele i grafikoni iz sačuvanih rezultata → `artifacts/analysis/`, `artifacts/figures/results/` |
+| 10 | `python scripts/evaluate_test.py` | evaluacija 30 modela i ansambala na 550 test fotografija → `artifacts/test_evaluation/` |
+| 11 | `python -m nbconvert --to notebook --execute --inplace notebooks/02_results_analysis.ipynb` | sveska sa analizom rezultata |
+| 12 | `python scripts/predict_image.py putanja/do/slike.jpg` | klasifikacija jedne fotografije |
+
+Jedan fold jedne konfiguracije: `python scripts/run_fold.py --config resnet18_finetune --fold 1`
+
+Koraci 9–12 ne zahtevaju ponovno obučavanje (koraci 10 i 12 zahtevaju lokalne `best_model.pth` datoteke).
+
+---
+
+## MLflow
+
+```powershell
+python -m mlflow ui --backend-store-uri mlruns
+```
+Zatim u pregledaču otvoriti `http://127.0.0.1:5000` → eksperiment **Flower_Classification**.
+
+Za svako obučavanje logovani su: hiperparametri, fold, seed, uređaj, broj parametara i veličina modela; po epohi gubitak i tačnost na obučavanju i validaciji, validacioni Macro-F1 i stopa učenja; završne metrike, vreme obučavanja i inferencije; artefakti (`training_history.csv`, `confusion_matrix.csv`, `classification_report.json`, `summary.json`). Nova pokretanja beleže i `environment.json` i tagove sa verzijama biblioteka.
+
+---
+
+## Eksperimentalni postupak (ukratko)
+
+- **Čišćenje:** 3.670 → 3.666 fotografija (2 duplikata iste klase, 1 ista fotografija u klasama roses i tulips — obe kopije isključene).
+- **Podela:** stratifikovano 15 % (550) nezavisni test; 3.116 razvojni skup u 5 stratifikovanih foldova (`StratifiedKFold`, `random_state=42`).
+- **Ulaz:** 160 × 160 piksela, ImageNet normalizacija; augmentacija samo na obučavajućem delu.
+- **Obučavanje:** AdamW, batch 32, najviše 15 epoha, `ReduceLROnPlateau` nad validacionim gubitkom (faktor 0,5, patience 2), early stopping po validacionom Macro-F1 (patience 4, min_delta 0,001); čuva se epoha sa najvećim Macro-F1.
+- **Seed:** 42 za podelu podataka, 42 + broj folda za obučavanje (Python, NumPy, PyTorch).
+- **Glavna metrika:** Macro-F1 (klase su umereno neuravnotežene).
+
+---
+
+## Testovi
+
+```powershell
+python -m pytest
+```
+Proveravaju: veličinu i čistoću skupa, nepreklapanje razvojnog i test skupa, stratifikaciju i ponovljivost podele, broj parametara i oblik izlaza svih 6 arhitektura, i poklapanje zbirnih rezultata sa sačuvanim izlazima.
+
+---
+
+## Reproduktivnost
+
+- fiksirani seed-ovi (`flower_classifier.utils.set_seed`);
+- manifesti podele (`development_folds.csv`, `independent_test.csv`) sa SHA-256 otiscima;
+- verzije biblioteka: `requirements-lock.txt` i `artifacts/environment.json` (Python 3.11.9, torch 2.15.0, torchvision 0.29.2, scikit-learn 1.9.1, MLflow 2.22.5);
+- svi logovi i izlazi 30 pokretanja u `artifacts/final_runs` i `mlruns/`;
+- Git istorija sa eksperimentalnim granama (`experiment/*`) spojenim u `main` sa `--no-ff`.
+
+Obučavanje je izvedeno na CPU (Windows 11, AMD, 12 logičkih jezgara, 24 GB RAM). Ponovno obučavanje na drugoj platformi može dati neznatno drugačije vrednosti; analiza sačuvanih izlaza reprodukuje se tačno.
+
+---
+
+## Izvor podataka
+
+TensorFlow Flower Photos — https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz (licenca u `data/raw/flower_photos/LICENSE.txt`, CC-BY 2.0).
