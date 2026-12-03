@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict
 
 
 @dataclass(frozen=True)
@@ -72,10 +72,41 @@ EXPERIMENTS = {
 }
 
 
+# Optimizacija hiperparametara: pretraga stope ucenja za najbolju konfiguraciju
+# iz unakrsne validacije (resnet18_finetune, learning_rate = 0.0001).
+# Sve ostalo (arhitektura, augmentacija, seed, foldovi) ostaje isto, pa je
+# poredjenje upareno po foldovima.
+HPARAM_SEARCH = {
+    "resnet18_finetune_lr3e-4": ExperimentConfig(
+        name="resnet18_finetune_lr3e-4",
+        architecture="resnet18",
+        pretrained=True,
+        freeze_backbone=False,
+        strong_augmentation=False,
+        learning_rate=0.0003
+    ),
+
+    "resnet18_finetune_lr3e-5": ExperimentConfig(
+        name="resnet18_finetune_lr3e-5",
+        architecture="resnet18",
+        pretrained=True,
+        freeze_backbone=False,
+        strong_augmentation=False,
+        learning_rate=0.00003
+    )
+}
+
+
 def get_experiment(name):
-    if name not in EXPERIMENTS:
-        raise ValueError(f"Nepoznata konfiguracija: {name}")
-    return EXPERIMENTS[name]
+    if name in EXPERIMENTS:
+        return EXPERIMENTS[name]
+    if name in HPARAM_SEARCH:
+        return HPARAM_SEARCH[name]
+    raise ValueError(f"Nepoznata konfiguracija: {name}")
+
+
+def get_hparam_search():
+    return HPARAM_SEARCH
 
 
 def get_all_experiments():
