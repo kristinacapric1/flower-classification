@@ -1,0 +1,17 @@
+{
+    "configuration": "cnn_4blocks_strong_aug",
+    "fold": 2,
+    "checkpoint_epoch": 6,
+    "test_loss": 0.8388274918903004,
+    "accuracy": 0.6927272727272727,
+    "macro_precision": 0.7075501850822712,
+    "macro_recall": 0.6842684435447594,
+    "macro_f1": 0.6875785528087732,
+    "weighted_precision": 0.7064211823735475,
+    "weighted_recall": 0.6927272727272727,
+    "weighted_f1": 0.6907499098764401,
+    "macro_auc": 0.9107248023244608,
+    "macro_ap": 0.7585718620306746,
+    "inference_time_per_image_ms": 6.536993750023612,
+    "inference_images_per_second": 152.97551722401263
+}

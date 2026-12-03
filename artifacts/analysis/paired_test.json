@@ -1,0 +1,10 @@
+{
+  "first": "resnet18_finetune",
+  "second": "mobilenetv2_finetune",
+  "mean_difference": 0.003971774209222056,
+  "std_difference": 0.008325267256260179,
+  "first_better_folds": 2,
+  "t_statistic": 1.066771414025515,
+  "t_p_value": 0.3461822890256535,
+  "wilcoxon_p_value": 0.8125
+}
