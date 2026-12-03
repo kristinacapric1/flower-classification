@@ -8,6 +8,7 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import mlflow
+import psutil
 
 from sklearn.metrics import (
     accuracy_score,
@@ -260,6 +261,12 @@ def train_one_fold(
     print("Broj epoha:", epochs)
     print("Veličina modela (MB):", round(model_size, 3))
 
+    # Pracenje upotrebljenih resursa procesa (RAM i CPU).
+    process = psutil.Process()
+    process.cpu_percent(None)
+    peak_ram_mb = 0.0
+    cpu_samples = []
+
     training_start = time.perf_counter()
 
     with mlflow.start_run(run_name=run_name):
@@ -348,6 +355,13 @@ def train_one_fold(
 
             epoch_time = time.perf_counter() - epoch_start
 
+            memory = process.memory_info()
+            # Na Windows-u peak_wset je najveca zauzeta RAM memorija procesa.
+            ram_mb = getattr(memory, "peak_wset", memory.rss) / (1024 ** 2)
+            peak_ram_mb = max(peak_ram_mb, ram_mb)
+            cpu_percent = process.cpu_percent(None)
+            cpu_samples.append(cpu_percent)
+
             record = {
                 "epoch": epoch,
                 "train_loss": train_loss,
@@ -356,7 +370,9 @@ def train_one_fold(
                 "validation_accuracy": validation["metrics"]["accuracy"],
                 "validation_macro_f1": validation["metrics"]["macro_f1"],
                 "learning_rate": optimizer.param_groups[0]["lr"],
-                "epoch_time_seconds": epoch_time
+                "epoch_time_seconds": epoch_time,
+                "process_ram_mb": ram_mb,
+                "process_cpu_percent": cpu_percent
             }
 
             history.append(record)
@@ -504,6 +520,9 @@ def train_one_fold(
             "inference_images_per_second": best_validation["inference_images_per_second"],
             "inference_measured_images": best_validation["inference_measured_images"],
             "model_size_mb": model_size,
+            "peak_ram_mb": peak_ram_mb,
+            "mean_cpu_percent": float(np.mean(cpu_samples)),
+            "cpu_logical_cores": psutil.cpu_count(),
             "total_parameters": parameter_info["total_parameters"],
             "trainable_parameters": parameter_info["trainable_parameters"],
             "validation_metrics": best_validation["metrics"]
@@ -527,7 +546,9 @@ def train_one_fold(
             "inference_time_seconds": best_validation["inference_time_seconds"],
             "inference_time_per_image_ms": best_validation["inference_time_per_image_ms"],
             "inference_images_per_second": best_validation["inference_images_per_second"],
-            "inference_measured_images": best_validation["inference_measured_images"]
+            "inference_measured_images": best_validation["inference_measured_images"],
+            "peak_ram_mb": peak_ram_mb,
+            "mean_cpu_percent": float(np.mean(cpu_samples))
         })
 
         mlflow.log_artifacts(str(output_dir))
